@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>IPL Dashboard</title>
+  <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+  <script>
+    google.charts.load('current', {'packages':['corechart']});
+    google.charts.setOnLoadCallback(drawCharts);
+
+    async function drawCharts() {
+      await drawMatchesPerYear();
+      await drawMatchesWon();
+    }
+
+    async function drawMatchesPerYear() {
+      const response = await fetch('/api/matches_per_year/');
+      const data = await response.json();
+
+      const chartData = [['Year', 'Matches']];
+      data.forEach(d => chartData.push([d.season.toString(), d.matches]));
+
+      const dataTable = google.visualization.arrayToDataTable(chartData);
+      const options = { title: 'Matches Per Year', legend: { position: 'none' } };
+      const chart = new google.visualization.ColumnChart(document.getElementById('matches_per_year'));
+      chart.draw(dataTable, options);
+    }
+
+    async function drawMatchesWon() {
+      const response = await fetch('/api/matches_won/');
+      const data = await response.json();
+
+      const teams = [...new Set(data.map(d => d.winner).filter(Boolean))];
+      const years = [...new Set(data.map(d => d.season))];
+      const chartData = [['Year', ...teams]];
+
+      years.forEach(y => {
+        const row = [y.toString()];
+        teams.forEach(t => {
+          const rec = data.find(d => d.season === y && d.winner === t);
+          row.push(rec ? rec.wins : 0);
+        });
+        chartData.push(row);
+      });
+
+      const dataTable = google.visualization.arrayToDataTable(chartData);
+      const options = {
+        title: 'Matches Won by Teams Over Years',
+        isStacked: true
+      };
+      const chart = new google.visualization.ColumnChart(document.getElementById('matches_won'));
+      chart.draw(dataTable, options);
+    }
+  </script>
+</head>
+<body>
+  <h1>🏏 IPL Data Dashboard</h1>
+  <div id="matches_per_year" style="width: 900px; height: 500px;"></div>
+  <div id="matches_won" style="width: 900px; height: 500px;"></div>
+</body>
+</html>
