@@ -37,3 +37,5 @@ def top_economical_bowlers(request, year):
         result.append({'bowler': b['bowler'], 'economy': round(economy, 2)})
     result = sorted(result, key=lambda x: x['economy'])[:10]
     return JsonResponse(result, safe=False)
+
+#kavya an
